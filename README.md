@@ -1,6 +1,6 @@
 # Nova Rota: copiloto de exportação Brasil → EUA
 
-**Trilha 07 · Logística & automação · Hack Brasil 2026** · Demo: [LINK DO DEPLOY]
+**Trilha 07 · Logística & automação · Hack Brasil 2026** · Demo: https://nova-rota-sandy.vercel.app/
 
 Desde 22/07/2026, a maioria dos produtos do Brasil paga **25% adicionais** nos EUA (Seção 301, HTSUS 9903.05.01). Desde 24/07/2026, parte deles paga mais **12,5%** (Seção 301 de trabalho forçado), até **37,5%** em calçados, móveis, máquinas e confecções. Uma pequena exportadora não sabe, sem ajuda especializada, quanto o comprador vai pagar nem quanto de margem lhe resta.
 
