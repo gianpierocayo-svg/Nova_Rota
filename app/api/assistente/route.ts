@@ -43,12 +43,11 @@ export async function POST(req: Request) {
   const ultima = [...mensagens].reverse().find((m) => m.role === "user")?.content ?? "";
   if (!ultima.trim()) return NextResponse.json({ erro: "Pergunta vazia" }, { status: 400 });
 
-  const local = () => NextResponse.json({ resposta: respostaLocal(ultima, a), fonte: "regras" });
-  const key = process.env.LLM_API_KEY;
-  if (!key) return local();
+  const local = (motivo: string) => NextResponse.json({ resposta: respostaLocal(ultima, a), fonte: "regras", motivo });
+  const key = process.env.LLM_API_KEY?.trim();
+  if (!key) return local("sem LLM_API_KEY no ambiente");
 
-  const base = (process.env.LLM_BASE_URL ?? "https://api.groq.com/openai/v1").replace(/\/$/, "");
-  const modelo = process.env.LLM_MODEL ?? "llama-3.3-70b-versatile";
+  const { base, modelo } = config();
   try {
     const r = await fetch(`${base}/chat/completions`, {
       method: "POST",
@@ -65,12 +64,43 @@ export async function POST(req: Request) {
       }),
       signal: AbortSignal.timeout(15000),
     });
-    if (!r.ok) return local();
+    if (!r.ok) return local(`provedor respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`);
     const j = await r.json();
     const texto: string | undefined = j?.choices?.[0]?.message?.content;
-    if (!texto?.trim()) return local();
-    return NextResponse.json({ resposta: texto.trim(), fonte: "modelo", modelo });
-  } catch {
-    return local();
+    if (!texto?.trim()) return local("provedor devolveu resposta vazia");
+    return NextResponse.json({ resposta: limpar(texto), fonte: "modelo", modelo });
+  } catch (e) {
+    return local(`falha de rede: ${(e as Error).message}`);
+  }
+}
+
+function config() {
+  return {
+    base: (process.env.LLM_BASE_URL?.trim() || "https://api.groq.com/openai/v1").replace(/\/$/, ""),
+    modelo: process.env.LLM_MODEL?.trim() || "llama-3.3-70b-versatile",
+  };
+}
+
+// modelos de raciocínio às vezes devolvem <think>…</think>
+const limpar = (t: string) => t.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+
+/** Diagnóstico: GET /api/assistente — mostra se há chave (sem revelá-la) e testa o provedor. */
+export async function GET() {
+  const key = process.env.LLM_API_KEY?.trim();
+  const { base, modelo } = config();
+  if (!key) return NextResponse.json({ chave: false, base, modelo, status: "sem LLM_API_KEY: o assistente usa só as regras" });
+  try {
+    const r = await fetch(`${base}/models`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10000) });
+    const corpo = await r.text();
+    let modelos: string[] = [];
+    try { modelos = (JSON.parse(corpo).data ?? []).map((m: { id: string }) => m.id); } catch {}
+    return NextResponse.json({
+      chave: true, prefixo: key.slice(0, 4), base, modelo,
+      provedor: r.ok ? "ok" : `erro ${r.status}: ${corpo.slice(0, 200)}`,
+      modeloDisponivel: modelos.length ? modelos.includes(modelo) : null,
+      alternativas: modelos.filter((m) => /llama|gpt-oss|qwen|gemma|mistral|gemini/i.test(m)).slice(0, 15),
+    });
+  } catch (e) {
+    return NextResponse.json({ chave: true, base, modelo, provedor: `falha de rede: ${(e as Error).message}` });
   }
 }
