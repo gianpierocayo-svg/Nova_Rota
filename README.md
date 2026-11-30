@@ -9,7 +9,7 @@ O **Nova Rota** responde, produto a produto:
 1. **Classificação proposta**: o texto do produto vira até 3 códigos HTSUS com justificativa e confiança. A pessoa confirma.
 2. **Pilha tarifária com fonte e data**: alíquota base + camadas adicionais, cada uma com fonte, vigência e status (*aplica*, *isento*, *a verificar*). Camadas não confirmadas em fonte primária aparecem como faixa, nunca como certeza.
 3. **Custo posto e margem**: custo posto do comprador, margem do exportador por Incoterm e **FOB para manter o preço de antes**, ou seja, quanto custa absorver a tarifa.
-4. **Rascunho de fatura comercial e packing list**: imprimível em PDF e enviado ao despachante por e-mail (Resend).
+4. **Rascunho de fatura comercial e packing list**: imprimível em PDF e enviado ao despachante pelo e-mail da própria empresa (mensagem pronta, sem servidor de e-mail).
 5. **Vigilância**: cada medida é um dado versionado. O portfólio é recalculado por data, as mudanças são destacadas e avisos novos chegam ao vivo pela API pública do Federal Register.
 
 **Princípio:** o modelo propõe, as regras calculam e a pessoa confirma.
@@ -30,10 +30,9 @@ Next.js (Vercel)
 ├─ lib/tarifas.ts         pilha tarifária por produto e data
 ├─ lib/custos.ts          custo posto, margem, FOB para manter o preço (funções puras, testadas)
 ├─ app/api/federal-register   vigilância ao vivo (API pública, sem chave) com fallback
-└─ app/api/enviar             e-mail ao despachante (Resend)
 ```
 
-Variáveis opcionais: `ANTHROPIC_API_KEY` e `NOVA_ROTA_MODEL` (justificativa em linguagem natural), `RESEND_API_KEY` e `RESEND_FROM` (envio real). Sem elas, tudo funciona em modo determinístico ou simulado.
+Variáveis opcionais: `ANTHROPIC_API_KEY` e `NOVA_ROTA_MODEL` (justificativa em linguagem natural). Sem elas, tudo funciona em modo determinístico.
 
 ## Fontes
 
