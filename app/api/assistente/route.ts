@@ -22,7 +22,8 @@ function permitido(ip: string) {
 }
 
 const SISTEMA = `Você é o assistente do Nova Rota, copiloto de exportação Brasil→EUA para pequenas empresas.
-Responda em português do Brasil, em até 110 palavras, linguagem simples, sem jargão desnecessário.
+Quem pergunta é o EXPORTADOR brasileiro: ele recebe o preço FOB; o comprador nos EUA paga o custo posto (FOB + frete + tarifas).
+Responda em português do Brasil, em até 110 palavras, linguagem simples, em texto puro: sem markdown, sem asteriscos, sem títulos; use no máximo uma lista curta com hífens.
 Use SOMENTE os números do CONTEXTO (calculados por um motor de regras com fontes). Nunca invente alíquotas, códigos, datas ou valores; se a pergunta exigir algo que não está no contexto, diga que o Nova Rota não tem esse dado e sugira confirmar com o despachante.
 Quando falar de preço, compare as opções repassar, dividir e absorver com margem e aumento para o comprador. Não decida pelo usuário: mostre o trade-off.
 Camadas "a verificar" ou sem verificação em fonte primária devem ser apontadas como pendentes. Classificação HTSUS é uma proposta a confirmar com despachante licenciado. Nada é assessoria jurídica.`;
@@ -83,7 +84,7 @@ function config() {
 }
 
 // modelos de raciocínio às vezes devolvem <think>…</think>
-const limpar = (t: string) => t.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+const limpar = (t: string) => t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\*\*|__|^#+\s*/gm, "").replace(/[ \t]+\n/g, "\n").trim();
 
 /** Diagnóstico: GET /api/assistente — mostra se há chave (sem revelá-la) e testa o provedor. */
 export async function GET() {
