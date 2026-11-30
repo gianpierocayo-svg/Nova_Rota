@@ -62,3 +62,7 @@ npm install && npm test && npm run dev
 - Cores: Petróleo `#0F292E` (primária), Turquesa Rota `#0D9488` (acento), Lima `#84CC16` (margem / favorável), fundo `#F8FAFC`.
 - Tipografia: Archivo 800/500 (marca e títulos), Inter (interface), IBM Plex Mono (códigos HTSUS e decomposição de impostos), servidas localmente via `@fontsource`.
 - Logo e ícone em `public/brand/` e `app/icon.svg`.
+
+## Licença
+
+MIT. Dados de empresas e produtos da demo são fictícios.
