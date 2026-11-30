@@ -8,15 +8,16 @@ O **Nova Rota** responde, produto a produto:
 
 1. **Classificação proposta**: o texto do produto vira até 3 códigos HTSUS com justificativa e confiança. A pessoa confirma.
 2. **Pilha tarifária com fonte e data**: alíquota base + camadas adicionais, cada uma com fonte, vigência e status (*aplica*, *isento*, *a verificar*). Camadas não confirmadas em fonte primária aparecem como faixa, nunca como certeza.
-3. **Custo posto e margem**: custo posto do comprador, margem do exportador por Incoterm e **FOB para manter o preço de antes**, ou seja, quanto custa absorver a tarifa.
+3. **O que fazer com o seu preço**: três caminhos lado a lado, **repassar, dividir ou absorver** a tarifa, com o que o comprador paga, a margem que sobra e o lucro por lote. Por baixo: custo posto, margem por Incoterm e FOB para manter o preço de antes.
 4. **Rascunho de fatura comercial e packing list**: imprimível em PDF e enviado ao despachante pelo e-mail da própria empresa (mensagem pronta, sem servidor de e-mail).
-5. **Vigilância**: cada medida é um dado versionado. O portfólio é recalculado por data, as mudanças são destacadas e avisos novos chegam ao vivo pela API pública do Federal Register.
+5. **Assistente**: tira dúvidas sobre o produto e o cenário em linguagem simples. O servidor recalcula os números com o motor de regras e o modelo só explica; funciona com qualquer modelo aberto em provedor compatível com a API da OpenAI (Groq, OpenRouter, Cerebras…) e, sem chave, responde com regras determinísticas.
+6. **Vigilância**: cada medida é um dado versionado. O portfólio é recalculado por data, as mudanças são destacadas e avisos novos chegam ao vivo pela API pública do Federal Register.
 
 **Princípio:** o modelo propõe, as regras calculam e a pessoa confirma.
 
 ## Evidências
 
-- `npm test`: **16 testes** da pilha tarifária, do modelo de custos e da classificação.
+- `npm test`: **27 testes** da pilha tarifária, do modelo de custos e da classificação.
 - `npm run eval`: acerto da classificação num conjunto de **20 descrições** escritas pela equipe. Top-1: 19/20; top-3: 20/20. O catálogo do MVP tem 13 linhas HTS, por isso o número é otimista e não generaliza: com o HTS completo, a precisão precisa ser medida de novo.
 
 ## Arquitetura
@@ -29,10 +30,16 @@ Next.js (Vercel)
 ├─ lib/classificar.ts     recuperação no catálogo + LLM opcional (só escolhe códigos existentes)
 ├─ lib/tarifas.ts         pilha tarifária por produto e data
 ├─ lib/custos.ts          custo posto, margem, FOB para manter o preço (funções puras, testadas)
+├─ lib/decisao.ts         repassar / dividir / absorver + contexto do assistente (testado)
+├─ app/api/assistente     assistente: motor de regras + modelo aberto opcional, limite por IP
 ├─ app/api/federal-register   vigilância ao vivo (API pública, sem chave) com fallback
 ```
 
-Variáveis opcionais: `ANTHROPIC_API_KEY` e `NOVA_ROTA_MODEL` (justificativa em linguagem natural). Sem elas, tudo funciona em modo determinístico.
+Variáveis opcionais:
+- Assistente: `LLM_API_KEY`, `LLM_BASE_URL` (padrão `https://api.groq.com/openai/v1`) e `LLM_MODEL` (padrão `llama-3.3-70b-versatile`).
+- Justificativa da classificação: `ANTHROPIC_API_KEY` e `NOVA_ROTA_MODEL`.
+
+Sem elas, tudo funciona em modo determinístico.
 
 ## Fontes
 
