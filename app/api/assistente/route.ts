@@ -3,7 +3,7 @@ import { analisar, contextoParaModelo, respostaLocal, type Cenario } from "@/lib
 
 // Assistente do Nova Rota.
 // Qualquer provedor compatível com a API de chat da OpenAI (Groq, OpenRouter, Cerebras...):
-//   LLM_API_KEY  (obrigatória para usar modelo)  LLM_BASE_URL (padrão: Groq)  LLM_MODEL (padrão: llama-3.3-70b-versatile)
+//   LLM_API_KEY  (obrigatória para usar modelo)  LLM_BASE_URL (padrão: Groq)  LLM_MODEL (padrão: openai/gpt-oss-120b)
 // Sem chave, ou se o provedor falhar, responde com regras determinísticas. O servidor recalcula os
 // números a partir do cenário: o modelo nunca recebe nem devolve um número que o motor não calculou.
 
@@ -55,7 +55,8 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         model: modelo,
         temperature: 0.2,
-        max_tokens: 350,
+        max_tokens: 900,
+        ...(modelo.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
         messages: [
           { role: "system", content: SISTEMA },
           { role: "system", content: "CONTEXTO (JSON):\n" + JSON.stringify(contextoParaModelo(a)) },
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
 function config() {
   return {
     base: (process.env.LLM_BASE_URL?.trim() || "https://api.groq.com/openai/v1").replace(/\/$/, ""),
-    modelo: process.env.LLM_MODEL?.trim() || "llama-3.3-70b-versatile",
+    modelo: process.env.LLM_MODEL?.trim() || "openai/gpt-oss-120b",
   };
 }
 

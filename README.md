@@ -36,7 +36,7 @@ Next.js (Vercel)
 ```
 
 Variáveis opcionais:
-- Assistente: `LLM_API_KEY`, `LLM_BASE_URL` (padrão `https://api.groq.com/openai/v1`) e `LLM_MODEL` (padrão `llama-3.3-70b-versatile`).
+- Assistente: `LLM_API_KEY`, `LLM_BASE_URL` (padrão `https://api.groq.com/openai/v1`) e `LLM_MODEL` (padrão `openai/gpt-oss-120b`, pesos abertos).
 - Justificativa da classificação: `ANTHROPIC_API_KEY` e `NOVA_ROTA_MODEL`.
 
 Sem elas, tudo funciona em modo determinístico.
